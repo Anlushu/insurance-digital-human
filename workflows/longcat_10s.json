@@ -1,0 +1,402 @@
+{
+ "1": {
+  "inputs": {
+   "blocks_to_swap": 25,
+   "offload_img_emb": false,
+   "offload_txt_emb": false,
+   "use_non_blocking": true,
+   "vace_blocks_to_swap": 0,
+   "prefetch_blocks": 1,
+   "block_swap_debug": false
+  },
+  "class_type": "WanAnimatePlus BlockSwap",
+  "_meta": {
+   "title": "WanAnimatePlus BlockSwap"
+  }
+ },
+ "2": {
+  "inputs": {
+   "model": "LongCat-Avatar-15_bf16.safetensors",
+   "base_precision": "bf16",
+   "quantization": "fp8_e4m3fn",
+   "load_device": "offload_device",
+   "attention_mode": "sageattn",
+   "rms_norm_function": "default",
+   "block_swap_args": [
+    "1",
+    0
+   ],
+   "lora": [
+    "3",
+    0
+   ]
+  },
+  "class_type": "WanVideoModelLoader",
+  "_meta": {
+   "title": "WanVideo Model Loader"
+  }
+ },
+ "3": {
+  "inputs": {
+   "lora": "LongCat-Avatar-15_dmd_distill_lora_rank128_bf16.safetensors",
+   "strength": 1,
+   "low_mem_load": false,
+   "merge_loras": false
+  },
+  "class_type": "WanVideoLoraSelect",
+  "_meta": {
+   "title": "WanVideo Lora Select"
+  }
+ },
+ "5": {
+  "inputs": {
+   "value": 480
+  },
+  "class_type": "INTConstant",
+  "_meta": {
+   "title": "width"
+  }
+ },
+ "6": {
+  "inputs": {
+   "value": 832
+  },
+  "class_type": "INTConstant",
+  "_meta": {
+   "title": "height"
+  }
+ },
+ "11": {
+  "inputs": {
+   "image": "user_ref_photo2.jpg"
+  },
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "加载图像"
+  }
+ },
+ "14": {
+  "inputs": {
+   "width": [
+    "5",
+    0
+   ],
+   "height": [
+    "6",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "keep_proportion": "crop",
+   "pad_color": "0, 0, 0",
+   "crop_position": "center",
+   "divisible_by": 16,
+   "device": "cpu",
+   "image": [
+    "11",
+    0
+   ]
+  },
+  "class_type": "ImageResizeKJv2",
+  "_meta": {
+   "title": "Resize Image v2"
+  }
+ },
+ "16": {
+  "inputs": {
+   "model": "whisper-large-v3_encoder_fp16.safetensors",
+   "base_precision": "fp16",
+   "load_device": "main_device"
+  },
+  "class_type": "WhisperModelLoader",
+  "_meta": {
+   "title": "Whisper Model Loader"
+  }
+ },
+ "17": {
+  "inputs": {
+   "normalize_loudness": true,
+   "num_frames": [
+    "46",
+    1
+   ],
+   "fps": 25,
+   "audio_scale": 1,
+   "audio_cfg_scale": 1,
+   "multi_audio_type": "para",
+   "whisper_model": [
+    "16",
+    0
+   ],
+   "audio_1": [
+    "18",
+    0
+   ]
+  },
+  "class_type": "LongCatAvatarWhisperEmbeds",
+  "_meta": {
+   "title": "LongCat Avatar Whisper Embeds (v1.5)"
+  }
+ },
+ "18": {
+  "inputs": {
+   "start_index": 0,
+   "duration": [
+    "22",
+    0
+   ],
+   "audio": [
+    "19",
+    0
+   ]
+  },
+  "class_type": "TrimAudioDuration",
+  "_meta": {
+   "title": "修剪音频时长"
+  }
+ },
+ "19": {
+  "inputs": {
+   "audio": "j08_test_audio.wav",
+   "audioUI": "/api/view?filename=cd337cf3ad7ae61d0edcb21f9c8a46a12c1ea7c263bd4101e0aaba96f664ae4b.wav&type=input&subfolder=&rand=0.6526799199014378"
+  },
+  "class_type": "LoadAudio",
+  "_meta": {
+   "title": "加载音频"
+  }
+ },
+ "22": {
+  "inputs": {
+   "value": 10.000000000000002
+  },
+  "class_type": "FloatConstant",
+  "_meta": {
+   "title": "Float Constant"
+  }
+ },
+ "25": {
+  "inputs": {
+   "model_name": "Wan2_1_VAE_bf16.safetensors",
+   "precision": "bf16",
+   "use_cpu_cache": false,
+   "verbose": false
+  },
+  "class_type": "WanVideoVAELoader",
+  "_meta": {
+   "title": "WanVideo VAE Loader"
+  }
+ },
+ "27": {
+  "inputs": {
+   "model_name": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+   "precision": "bf16",
+   "positive_prompt": "A professional Asian woman is talking to the camera naturally and smiling warmly, wearing a light-colored blouse, sitting upright in a modern studio. She uses expressive hand gestures while speaking, raising her hand gently to emphasize key points, palms open toward the camera, nodding slightly and making friendly eye contact with the audience, her hands moving naturally as she talks.",
+   "negative_prompt": "Close-up, bright tones, overexposed, static, blurred details, subtitles, style, works, paintings, images, static, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, misshapen limbs, fused fingers, still picture, messy background, three legs, many people in the background, walking backwards",
+   "quantization": "disabled",
+   "use_disk_cache": false,
+   "device": "gpu"
+  },
+  "class_type": "WanVideoTextEncodeCached",
+  "_meta": {
+   "title": "WanVideo TextEncode Cached"
+  }
+ },
+ "28": {
+  "inputs": {
+   "num_frames": [
+    "47",
+    1
+   ],
+   "overlap": 13,
+   "frames_processed": 0,
+   "if_not_enough_audio": "pad_with_start",
+   "ref_frame_index": 10,
+   "ref_mask_frame_range": 3,
+   "prev_latents": [
+    "29",
+    0
+   ],
+   "audio_embeds": [
+    "17",
+    0
+   ],
+   "ref_latent": [
+    "29",
+    0
+   ]
+  },
+  "class_type": "WanVideoLongCatAvatarExtendEmbeds",
+  "_meta": {
+   "title": "WanVideoLongCatAvatarExtendEmbeds"
+  }
+ },
+ "29": {
+  "inputs": {
+   "enable_vae_tiling": false,
+   "tile_x": 272,
+   "tile_y": 272,
+   "tile_stride_x": 144,
+   "tile_stride_y": 128,
+   "noise_aug_strength": 0,
+   "latent_strength": 1,
+   "vae": [
+    "25",
+    0
+   ],
+   "image": [
+    "14",
+    0
+   ]
+  },
+  "class_type": "WanVideoEncode",
+  "_meta": {
+   "title": "WanVideo Encode"
+  }
+ },
+ "34": {
+  "inputs": {
+   "cfg": 1,
+   "seed": 1,
+   "force_offload": false,
+   "add_noise_to_samples": false,
+   "model": [
+    "2",
+    0
+   ],
+   "image_embeds": [
+    "28",
+    0
+   ],
+   "scheduler": [
+    "35",
+    0
+   ],
+   "text_embeds": [
+    "27",
+    0
+   ],
+   "samples": [
+    "28",
+    1
+   ],
+   "cache_args": [
+    "100",
+    0
+   ]
+  },
+  "class_type": "WanVideoSamplerv2",
+  "_meta": {
+   "title": "WanVideo Sampler v2"
+  }
+ },
+ "35": {
+  "inputs": {
+   "scheduler": "longcat_distill_euler",
+   "steps": 8,
+   "shift": 5.0,
+   "start_step": 0,
+   "end_step": -1,
+   "enhance_hf": false
+  },
+  "class_type": "WanVideoSchedulerv2",
+  "_meta": {
+   "title": "WanVideo Scheduler v2"
+  }
+ },
+ "37": {
+  "inputs": {
+   "frame_rate": 25,
+   "loop_count": 0,
+   "filename_prefix": "LongCat-Avatar",
+   "format": "video/h264-mp4",
+   "pix_fmt": "yuv420p",
+   "crf": 19,
+   "save_metadata": true,
+   "trim_to_audio": true,
+   "pingpong": false,
+   "save_output": true,
+   "images": [
+    "40",
+    0
+   ],
+   "audio": [
+    "17",
+    1
+   ]
+  },
+  "class_type": "VHS_VideoCombine",
+  "_meta": {
+   "title": "Video Combine 🎥🅥🅗🅢"
+  }
+ },
+ "40": {
+  "inputs": {
+   "enable_vae_tiling": false,
+   "tile_x": 272,
+   "tile_y": 272,
+   "tile_stride_x": 144,
+   "tile_stride_y": 128,
+   "normalization": "default",
+   "vae": [
+    "25",
+    0
+   ],
+   "samples": [
+    "34",
+    0
+   ]
+  },
+  "class_type": "WanVideoDecode",
+  "_meta": {
+   "title": "WanVideo Decode"
+  }
+ },
+ "46": {
+  "inputs": {
+   "expression": "a*25\n",
+   "values.a": [
+    "22",
+    0
+   ]
+  },
+  "class_type": "ComfyMathExpression",
+  "_meta": {
+   "title": "数学表达式"
+  }
+ },
+ "47": {
+  "inputs": {
+   "expression": "ceil(a/4)*4+1\n",
+   "values.a": [
+    "17",
+    2
+   ]
+  },
+  "class_type": "ComfyMathExpression",
+  "_meta": {
+   "title": "数学表达式"
+  }
+ },
+ "48": {
+  "inputs": {
+   "source": [
+    "47",
+    0
+   ]
+  },
+  "class_type": "PreviewAny",
+  "_meta": {
+   "title": "预览任意"
+  }
+ },
+ "100": {
+  "class_type": "WanVideoTeaCache",
+  "inputs": {
+   "rel_l1_thresh": 0.15,
+   "start_step": 1,
+   "end_step": -1,
+   "cache_device": "offload_device",
+   "use_coefficients": true,
+   "mode": "e"
+  }
+ }
+}

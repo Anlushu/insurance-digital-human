@@ -1,0 +1,795 @@
+{
+  "1": {
+    "inputs": {
+      "blocks_to_swap": 25,
+      "offload_img_emb": false,
+      "offload_txt_emb": false,
+      "use_non_blocking": true,
+      "vace_blocks_to_swap": 0,
+      "prefetch_blocks": 1,
+      "block_swap_debug": false
+    },
+    "class_type": "WanAnimatePlus BlockSwap",
+    "_meta": {
+      "title": "WanAnimatePlus BlockSwap"
+    }
+  },
+  "2": {
+    "inputs": {
+      "model": "LongCat-Avatar-15_bf16.safetensors",
+      "base_precision": "bf16",
+      "quantization": "fp8_e4m3fn",
+      "load_device": "offload_device",
+      "attention_mode": "sageattn",
+      "rms_norm_function": "default",
+      "block_swap_args": [
+        "1",
+        0
+      ],
+      "lora": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "WanVideoModelLoader",
+    "_meta": {
+      "title": "WanVideo Model Loader"
+    }
+  },
+  "3": {
+    "inputs": {
+      "lora": "LongCat-Avatar-15_dmd_distill_lora_rank128_bf16.safetensors",
+      "strength": 1,
+      "low_mem_load": false,
+      "merge_loras": false
+    },
+    "class_type": "WanVideoLoraSelect",
+    "_meta": {
+      "title": "WanVideo Lora Select"
+    }
+  },
+  "5": {
+    "inputs": {
+      "value": 832
+    },
+    "class_type": "INTConstant",
+    "_meta": {
+      "title": "width"
+    }
+  },
+  "6": {
+    "inputs": {
+      "value": 624
+    },
+    "class_type": "INTConstant",
+    "_meta": {
+      "title": "height"
+    }
+  },
+  "11": {
+    "inputs": {
+      "image": "user_ref_new2.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "加载图像"
+    }
+  },
+  "14": {
+    "inputs": {
+      "width": [
+        "5",
+        0
+      ],
+      "height": [
+        "6",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "keep_proportion": "crop",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 16,
+      "device": "cpu",
+      "image": [
+        "11",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2"
+    }
+  },
+  "16": {
+    "inputs": {
+      "model": "whisper-large-v3_encoder_fp16.safetensors",
+      "base_precision": "fp16",
+      "load_device": "main_device"
+    },
+    "class_type": "WhisperModelLoader",
+    "_meta": {
+      "title": "Whisper Model Loader"
+    }
+  },
+  "17": {
+    "inputs": {
+      "normalize_loudness": true,
+      "num_frames": [
+        "76",
+        1
+      ],
+      "fps": 25,
+      "audio_scale": 1,
+      "audio_cfg_scale": 1,
+      "multi_audio_type": "para",
+      "whisper_model": [
+        "16",
+        0
+      ],
+      "audio_1": [
+        "18",
+        0
+      ]
+    },
+    "class_type": "LongCatAvatarWhisperEmbeds",
+    "_meta": {
+      "title": "LongCat Avatar Whisper Embeds (v1.5)"
+    }
+  },
+  "18": {
+    "inputs": {
+      "start_index": 0,
+      "duration": [
+        "22",
+        0
+      ],
+      "audio": [
+        "19",
+        0
+      ]
+    },
+    "class_type": "TrimAudioDuration",
+    "_meta": {
+      "title": "修剪音频时长"
+    }
+  },
+  "19": {
+    "inputs": {
+      "audio": "rate095_first30.wav",
+      "audioUI": "/api/view?filename=42918c5126fffb7c99f4165a8c0f8558ac68d13ab2683ccbf7c03943bfcf69a8.wav&type=input&subfolder=&rand=0.7795781350571437"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "加载音频"
+    }
+  },
+  "22": {
+    "inputs": {
+      "value": 30.0
+    },
+    "class_type": "FloatConstant",
+    "_meta": {
+      "title": "Float Constant"
+    }
+  },
+  "25": {
+    "inputs": {
+      "model_name": "Wan2_1_VAE_bf16.safetensors",
+      "precision": "bf16",
+      "use_cpu_cache": false,
+      "verbose": false
+    },
+    "class_type": "WanVideoVAELoader",
+    "_meta": {
+      "title": "WanVideo VAE Loader"
+    }
+  },
+  "27": {
+    "inputs": {
+      "model_name": "umt5-xxl-enc-fp8_e4m3fn.safetensors",
+      "precision": "bf16",
+      "positive_prompt": "A Chinese woman in her early 30s is talking to the camera naturally and calmly, looking directly into the camera lens, maintaining calm steady eye contact with the lens throughout, calm neutral expression, relaxed eyebrows, composed natural expression, occasional natural subtle smile, keeping her mouth movements small and natural, wearing casual clothes, sitting upright in a bright modern living room. She begins with both hands resting naturally in her lap, relaxed and calm. As she starts explaining the plan, she opens both hands with palms facing up, gesturing openly with both hands together to illustrate her points, moving them smoothly as she talks. When she mentions the client, she gently gestures toward herself with her left hand. When she reaches the key point, she raises her right hand with palm open toward the camera to emphasize, then lowers it and brings both hands together in an open welcoming gesture. She nods slightly, maintaining steady friendly eye contact with the audience throughout, her hands moving smoothly and naturally with a relaxed rhythm, never stiff or repetitive.",
+      "negative_prompt": "Close-up, bright tones, overexposed, static, blurred details, subtitle, subtitles, text, letters, numbers, captions, watermark, logo, gibberish text, distorted text, style, works, paintings, images, overall gray, worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands, poorly drawn faces, deformed, disfigured, misshapen limbs, fused fingers, still picture, messy background, three legs, many people in the background, walking backwards, frowning, furrowed brows, knitted eyebrows, worried expression, tense face, squinting, angry expression, repetitive hand movements, waving hands constantly, only using her right hand, one-handed gestures, exaggerated facial expressions, overacting, theatrical expressions, dramatic expressions, pained expression, grimacing, distressed look, anguished expression, suffering expression, wincing, looking away from camera, eyes not looking at lens, wandering eyes, darting eyes, glancing off camera, looking up, looking down, rolling eyes, tensed facial muscles, strained expression, scowling, forced smile, stiff smile, grim smile, mouth twisting, lip biting, biting her lip, distorted face, warped facial features, contorted face, unnatural face, expressionless, blank stare, dead eyes, sudden smile, abrupt smile, fake smile, insincere smile, forced grin, smile appearing suddenly, unexpected smile, expression changing suddenly, facial expression flickering, twitching smile, facial twitching, mouth twitching, eye twitching, muscle spasms, gritting teeth, clenched jaw, tense jaw, stiff face, frozen expression, rigid facial muscles, wooden expression, robotic expression, unsettling smile, uncanny smile, whitened teeth, glowing teeth, overexposed teeth, unnaturally white teeth, teeth glowing, bright white teeth, shiny teeth, bleached teeth, pure white teeth, luminous teeth, fluorescent teeth",
+      "quantization": "disabled",
+      "use_disk_cache": false,
+      "device": "gpu"
+    },
+    "class_type": "WanVideoTextEncodeCached",
+    "_meta": {
+      "title": "WanVideo TextEncode Cached"
+    }
+  },
+  "28": {
+    "inputs": {
+      "num_frames": [
+        "43",
+        0
+      ],
+      "overlap": 13,
+      "frames_processed": 0,
+      "if_not_enough_audio": "pad_with_start",
+      "ref_frame_index": 10,
+      "ref_mask_frame_range": 3,
+      "prev_latents": [
+        "29",
+        0
+      ],
+      "audio_embeds": [
+        "17",
+        0
+      ],
+      "ref_latent": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "WanVideoLongCatAvatarExtendEmbeds",
+    "_meta": {
+      "title": "WanVideoLongCatAvatarExtendEmbeds"
+    }
+  },
+  "29": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "noise_aug_strength": 0,
+      "latent_strength": 1,
+      "vae": [
+        "25",
+        0
+      ],
+      "image": [
+        "14",
+        0
+      ]
+    },
+    "class_type": "WanVideoEncode",
+    "_meta": {
+      "title": "WanVideo Encode"
+    }
+  },
+  "34": {
+    "inputs": {
+      "cfg": 1,
+      "seed": 123456789,
+      "force_offload": false,
+      "add_noise_to_samples": false,
+      "model": [
+        "2",
+        0
+      ],
+      "image_embeds": [
+        "28",
+        0
+      ],
+      "scheduler": [
+        "35",
+        0
+      ],
+      "text_embeds": [
+        "27",
+        0
+      ],
+      "samples": [
+        "28",
+        1
+      ]
+    },
+    "class_type": "WanVideoSamplerv2",
+    "_meta": {
+      "title": "WanVideo Sampler v2"
+    }
+  },
+  "35": {
+    "inputs": {
+      "scheduler": "longcat_distill_euler",
+      "steps": 8,
+      "shift": 5.0,
+      "start_step": 0,
+      "end_step": -1,
+      "enhance_hf": false
+    },
+    "class_type": "WanVideoSchedulerv2",
+    "_meta": {
+      "title": "WanVideo Scheduler v2"
+    }
+  },
+  "37": {
+    "inputs": {
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "extendauto30",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": true,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "40",
+        0
+      ],
+      "audio": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢"
+    }
+  },
+  "40": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "normalization": "default",
+      "vae": [
+        "25",
+        0
+      ],
+      "samples": [
+        "34",
+        0
+      ]
+    },
+    "class_type": "WanVideoDecode",
+    "_meta": {
+      "title": "WanVideo Decode"
+    }
+  },
+  "43": {
+    "inputs": {
+      "value": 81
+    },
+    "class_type": "INTConstant",
+    "_meta": {
+      "title": "frames"
+    }
+  },
+  "45": {
+    "inputs": {
+      "value": 13
+    },
+    "class_type": "INTConstant",
+    "_meta": {
+      "title": "overlap"
+    }
+  },
+  "47": {
+    "inputs": {
+      "image": [
+        "88",
+        2
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "获取图像尺寸"
+    }
+  },
+  "48": {
+    "inputs": {
+      "num_frames": [
+        "43",
+        0
+      ],
+      "overlap": [
+        "45",
+        0
+      ],
+      "frames_processed": [
+        "47",
+        2
+      ],
+      "if_not_enough_audio": "pad_with_start",
+      "ref_frame_index": 10,
+      "ref_mask_frame_range": 3,
+      "prev_latents": [
+        "96",
+        0
+      ],
+      "audio_embeds": [
+        "17",
+        0
+      ],
+      "ref_latent": [
+        "29",
+        0
+      ],
+      "prev_images": [
+        "88",
+        2
+      ],
+      "vae": [
+        "25",
+        0
+      ]
+    },
+    "class_type": "WanVideoLongCatAvatarExtendEmbeds",
+    "_meta": {
+      "title": "WanVideoLongCatAvatarExtendEmbeds"
+    }
+  },
+  "51": {
+    "inputs": {
+      "source": [
+        "47",
+        2
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "预览任意"
+    }
+  },
+  "55": {
+    "inputs": {
+      "cfg": 1,
+      "seed": 123456789,
+      "force_offload": false,
+      "add_noise_to_samples": false,
+      "model": [
+        "2",
+        0
+      ],
+      "image_embeds": [
+        "48",
+        0
+      ],
+      "scheduler": [
+        "35",
+        0
+      ],
+      "text_embeds": [
+        "27",
+        0
+      ]
+    },
+    "class_type": "WanVideoSamplerv2",
+    "_meta": {
+      "title": "WanVideo Sampler v2"
+    }
+  },
+  "60": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "noise_aug_strength": 0,
+      "latent_strength": 1,
+      "vae": [
+        "25",
+        0
+      ],
+      "image": [
+        "64",
+        0
+      ]
+    },
+    "class_type": "WanVideoEncode",
+    "_meta": {
+      "title": "WanVideo Encode"
+    }
+  },
+  "61": {
+    "inputs": {
+      "index": 0,
+      "destination": [
+        "55",
+        0
+      ],
+      "source": [
+        "60",
+        0
+      ]
+    },
+    "class_type": "ReplaceVideoLatentFrames",
+    "_meta": {
+      "title": "替换视频Latent"
+    }
+  },
+  "62": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "normalization": "default",
+      "vae": [
+        "25",
+        0
+      ],
+      "samples": [
+        "61",
+        0
+      ]
+    },
+    "class_type": "WanVideoDecode",
+    "_meta": {
+      "title": "WanVideo Decode"
+    }
+  },
+  "64": {
+    "inputs": {
+      "start_index": -1,
+      "num_frames": [
+        "45",
+        0
+      ],
+      "images": [
+        "88",
+        2
+      ]
+    },
+    "class_type": "GetImageRangeFromBatch",
+    "_meta": {
+      "title": "Get Image or Mask Range From Batch"
+    }
+  },
+  "66": {
+    "inputs": {
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "extendauto30",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": true,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "89",
+        0
+      ],
+      "audio": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢"
+    }
+  },
+  "67": {
+    "inputs": {
+      "overlap": [
+        "45",
+        0
+      ],
+      "overlap_side": "new_images",
+      "overlap_mode": "cut",
+      "source_images": [
+        "88",
+        2
+      ],
+      "new_images": [
+        "62",
+        0
+      ]
+    },
+    "class_type": "ImageBatchExtendWithOverlap",
+    "_meta": {
+      "title": "Image Batch Extend With Overlap"
+    }
+  },
+  "69": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "normalization": "default",
+      "vae": [
+        "25",
+        0
+      ],
+      "samples": [
+        "55",
+        0
+      ]
+    },
+    "class_type": "WanVideoDecode",
+    "_meta": {
+      "title": "WanVideo Decode"
+    }
+  },
+  "71": {
+    "inputs": {
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "extendauto30",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": true,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "69",
+        0
+      ],
+      "audio": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢"
+    }
+  },
+  "72": {
+    "inputs": {
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "extendauto30",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": true,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "64",
+        0
+      ],
+      "audio": [
+        "17",
+        1
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢"
+    }
+  },
+  "73": {
+    "inputs": {
+      "frame_rate": 25,
+      "loop_count": 0,
+      "filename_prefix": "extendauto30",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 19,
+      "save_metadata": true,
+      "trim_to_audio": true,
+      "pingpong": false,
+      "save_output": true,
+      "images": [
+        "67",
+        2
+      ]
+    },
+    "class_type": "VHS_VideoCombine",
+    "_meta": {
+      "title": "Video Combine 🎥🅥🅗🅢"
+    }
+  },
+  "74": {
+    "inputs": {
+      "audioUI": "",
+      "audio": [
+        "18",
+        0
+      ]
+    },
+    "class_type": "PreviewAudio",
+    "_meta": {
+      "title": "预览音频"
+    }
+  },
+  "76": {
+    "inputs": {
+      "expression": "a*25",
+      "values.a": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "数学表达式"
+    }
+  },
+  "88": {
+    "inputs": {
+      "total": [
+        "95",
+        1
+      ],
+      "initial_value1": [
+        "40",
+        0
+      ]
+    },
+    "class_type": "easy forLoopStart",
+    "_meta": {
+      "title": "For循环-开始"
+    }
+  },
+  "89": {
+    "inputs": {
+      "flow": [
+        "88",
+        0
+      ],
+      "initial_value1": [
+        "67",
+        2
+      ]
+    },
+    "class_type": "easy forLoopEnd",
+    "_meta": {
+      "title": "For循环-结束"
+    }
+  },
+  "94": {
+    "inputs": {
+      "source": [
+        "95",
+        1
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "预览任意"
+    }
+  },
+  "95": {
+    "inputs": {
+      "expression": "ceil(a/b)-1",
+      "values.a": [
+        "17",
+        2
+      ],
+      "values.b": [
+        "43",
+        0
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "数学表达式"
+    }
+  },
+  "96": {
+    "inputs": {
+      "enable_vae_tiling": false,
+      "tile_x": 272,
+      "tile_y": 272,
+      "tile_stride_x": 144,
+      "tile_stride_y": 128,
+      "noise_aug_strength": 0,
+      "latent_strength": 1,
+      "vae": [
+        "25",
+        0
+      ],
+      "image": [
+        "88",
+        2
+      ]
+    },
+    "class_type": "WanVideoEncode",
+    "_meta": {
+      "title": "WanVideo Encode"
+    }
+  }
+}
